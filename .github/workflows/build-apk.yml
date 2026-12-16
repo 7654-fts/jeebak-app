@@ -1,43 +1,722 @@
-name: Build Jeebak APK
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جيبك - Jeebak</title>
+  <style>
+    :root {
+      --bg-main: #f4efe6;
+      --bg-card: #fffdf9;
+      --primary: #1f4e3d;
+      --primary-dark: #14362a;
+      --accent: #b88938;
+      --accent-soft: #f5ebd6;
+      --text-main: #1b2420;
+      --text-muted: #5f6b64;
+      --danger: #b53b2d;
+      --success: #236b47;
+      --border: #e3dacb;
+      --shadow: 0 8px 24px rgba(27, 36, 32, 0.08);
+      --radius: 18px;
+    }
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-permissions:
-  contents: read
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      padding-bottom: 88px;
+    }
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+    .top-bar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 20px 22px;
+      border-bottom: 3px solid var(--accent);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+    .top-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-      - name: Install Capacitor & Add Android
-        run: |
-          npm install
-          npx cap add android
-          npx cap copy android
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
 
-      - name: Build Debug APK
-        working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Jeebak-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: #e6dcc8;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-main); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+
+    .balance-box {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .greeting { font-size: 0.92rem; color: #e8dec8; margin-bottom: 6px; }
+    .balance-amount { font-size: 2rem; font-weight: 800; margin: 4px 0 12px; color: #fff; }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 1rem;
+      margin-top: 2px;
+      color: #f6dfad;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .receipt {
+      border: 1px dashed #cbbd9f;
+      background: #fffefa;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .receipt-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 3px; }
+    .receipt-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .receipt-price { font-weight: 800; font-size: 1rem; white-space: nowrap; }
+
+    .progress-wrap {
+      background: #ece4d5;
+      border-radius: 99px;
+      height: 12px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+    }
+
+    .alert-banner {
+      background: #fff3e6;
+      border-right: 4px solid var(--accent);
+      color: #5a3808;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active { color: var(--primary); background: var(--accent-soft); }
+    .hidden { display: none !important; }
+    .empty-msg { text-align: center; color: var(--text-muted); padding: 18px 8px; font-size: 0.9rem; }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <div class="brand-badge">جـ</div>
+        <div>
+          <h1>جيبك</h1>
+          <span>محفظتك اليومية بطابع سوري</span>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.3)" onclick="switchTab('profile')">
+        حسابي
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="smartAlert" class="alert-banner"></div>
+
+    <section id="onboardingSection" class="card hidden">
+      <h2 class="card-title">أهلاً بك في "جيبك" — عرّفنا عن حالك</h2>
+      <form id="profileForm" class="form-grid">
+        <div>
+          <label>الاسم</label>
+          <input type="text" id="p_name" required placeholder="مثال: عبد الرحمن" />
+        </div>
+        <div>
+          <label>المنطقة / المحافظة</label>
+          <input type="text" id="p_region" required placeholder="مثال: دمشق، حمص، إدلب، حلب..." />
+        </div>
+        <div>
+          <label>الجنس</label>
+          <select id="p_gender" required>
+            <option value="ذكر">ذكر</option>
+            <option value="أنثى">أنثى</option>
+          </select>
+        </div>
+        <div>
+          <label>الحالة الاجتماعية</label>
+          <select id="p_marital" required>
+            <option value="أعزب">أعزب</option>
+            <option value="متزوج">متزوج</option>
+          </select>
+        </div>
+        <div>
+          <label>العمر</label>
+          <input type="number" id="p_age" min="10" max="110" required placeholder="مثال: 21" />
+        </div>
+        <div>
+          <label>شو بتشتغل؟</label>
+          <input type="text" id="p_job" required placeholder="مثال: دهان، كهربائي، طالب..." />
+        </div>
+        <div class="full">
+          <label>كم دخلك الشهري؟</label>
+          <input type="number" id="p_income" min="0" step="any" required placeholder="أدخل المبلغ الشهري" />
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary" style="width:100%">حفظ والانتقال إلى جيبك</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="homeSection" class="hidden">
+      <div class="balance-box">
+        <div class="greeting" id="homeGreeting">مرحباً بك</div>
+        <div style="font-size:0.84rem; color:#e6dcc8;">المبلغ الحالي في جيبك</div>
+        <div class="balance-amount" id="currentBalance">0</div>
+
+        <div class="actions-row">
+          <button class="btn btn-success" onclick="openAddMoney()">+ إضافة مبلغ</button>
+          <button class="btn btn-accent" onclick="openSpendModal()">- تسجيل مصروف</button>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span>الحد اليومي المقترح</span>
+            <strong id="dailyLimit">0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>أكثر صرفاً هذا الشهر</span>
+            <strong id="topCategory">لا يوجد بعد</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="addMoneyBox" class="card hidden">
+        <h3 class="card-title">إضافة مبلغ إلى رصيدك</h3>
+        <div class="form-grid">
+          <div>
+            <label>المبلغ المضاف</label>
+            <input type="number" id="addAmount" min="0.01" step="any" placeholder="مثال: 500" />
+          </div>
+          <div>
+            <label>ملاحظة (اختياري)</label>
+            <input type="text" id="addNote" placeholder="مثال: راتب، يومية..." />
+          </div>
+          <div class="full" style="display:flex; gap:8px;">
+            <button class="btn btn-success" style="flex:1" onclick="confirmAddMoney()">تأكيد الإضافة</button>
+            <button class="btn btn-outline" onclick="closeModals()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="spendBox" class="card hidden">
+        <h3 class="card-title">إصدار إيصال صرف جديد</h3>
+        <div class="form-grid">
+          <div>
+            <label>سعر الشغلة</label>
+            <input type="number" id="spendPrice" min="0.01" step="any" placeholder="مثال: 50" />
+          </div>
+          <div>
+            <label>على شو انصرف؟</label>
+            <input type="text" id="spendItem" placeholder="مثال: قهوة، مواصلات، غدا..." />
+          </div>
+          <div class="full" style="display:flex; gap:8px;">
+            <button class="btn btn-danger" style="flex:1" onclick="confirmSpend()">خصم وإصدار إيصال</button>
+            <button class="btn btn-outline" onclick="closeModals()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>الإيصالات والعمليات</span>
+          <span id="receiptsCount" style="font-size:0.8rem; color:var(--text-muted);">0 إيصال</span>
+        </div>
+        <div id="receiptsList"></div>
+      </div>
+    </section>
+
+    <section id="wishSection" class="hidden">
+      <div class="card">
+        <h2 class="card-title">شو حابب تجيب؟</h2>
+        <div class="form-grid">
+          <div>
+            <label>اسم الغرض يلي حابب تجيبه</label>
+            <input type="text" id="wishName" placeholder="مثال: موبايل، بدلة، عدة شغل..." />
+          </div>
+          <div>
+            <label>سعره المطلوب</label>
+            <input type="number" id="wishTarget" min="1" step="any" placeholder="مثال: 2000" />
+          </div>
+          <div class="full">
+            <button class="btn btn-primary" style="width:100%" onclick="saveWish()">حفظ الهدف وتفعيل التذكير</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="wishCard" class="card hidden">
+        <div class="card-title">
+          <span id="wishTitleDisplay">الهدف</span>
+          <span id="wishPercentDisplay" style="color:var(--primary)">0%</span>
+        </div>
+        <div id="wishSummaryText" style="font-size:0.9rem; color:var(--text-muted);"></div>
+        <div class="progress-wrap">
+          <div id="wishProgressBar" class="progress-bar"></div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-accent btn-sm" onclick="addToWishFromBalance()">خصم مبلغ من رصيدي للهدف</button>
+          <button class="btn btn-outline btn-sm" onclick="clearWish()">حذف الهدف</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="profileSection" class="hidden">
+      <div class="card">
+        <h2 class="card-title">بيانات حسابك في "جيبك"</h2>
+        <div id="profileDetails" style="line-height:1.9; font-size:0.95rem;"></div>
+        <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="editProfile()">تعديل البيانات</button>
+          <button class="btn btn-danger btn-sm" onclick="resetAllData()">تصفير كل البيانات</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span>الرئيسية</span></button>
+    <button class="nav-btn" id="nav-wish" onclick="switchTab('wish')"><span>شو حابب تجيب؟</span></button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>حسابي</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "jeebak_app_v2";
+    let state = { profile: null, balance: 0, receipts: [], wish: null };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatNum(n) {
+      return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function formatNow() {
+      const now = new Date();
+      return `${now.toLocaleDateString("ar-SY")} — ${now.toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function showAlert(msg) {
+      const box = document.getElementById("smartAlert");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function hideAlert() {
+      document.getElementById("smartAlert").style.display = "none";
+    }
+
+    function switchTab(tab) {
+      ["homeSection", "wishSection", "profileSection", "onboardingSection"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      ["nav-home", "nav-wish", "nav-profile"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+      });
+
+      if (!state.profile) {
+        document.getElementById("onboardingSection").classList.remove("hidden");
+        return;
+      }
+
+      if (tab === "home") {
+        document.getElementById("homeSection").classList.remove("hidden");
+        document.getElementById("nav-home").classList.add("active");
+        renderHome();
+      } else if (tab === "wish") {
+        document.getElementById("wishSection").classList.remove("hidden");
+        document.getElementById("nav-wish").classList.add("active");
+        renderWish();
+      } else if (tab === "profile") {
+        document.getElementById("profileSection").classList.remove("hidden");
+        document.getElementById("nav-profile").classList.add("active");
+        renderProfile();
+      }
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const income = parseFloat(document.getElementById("p_income").value) || 0;
+      const isNew = !state.profile;
+
+      state.profile = {
+        name: document.getElementById("p_name").value.trim(),
+        region: document.getElementById("p_region").value.trim(),
+        gender: document.getElementById("p_gender").value,
+        marital: document.getElementById("p_marital").value,
+        age: document.getElementById("p_age").value,
+        job: document.getElementById("p_job").value.trim(),
+        income: income
+      };
+
+      if (isNew && income > 0) {
+        state.balance = income;
+        state.receipts.unshift({
+          id: Date.now(),
+          type: "in",
+          item: "الراتب / الدخل الشهري الأولي",
+          amount: income,
+          time: formatNow()
+        });
+      }
+
+      saveState();
+      switchTab("home");
+    });
+
+    function openAddMoney() { closeModals(); document.getElementById("addMoneyBox").classList.remove("hidden"); }
+    function openSpendModal() { closeModals(); document.getElementById("spendBox").classList.remove("hidden"); }
+    function closeModals() {
+      document.getElementById("addMoneyBox").classList.add("hidden");
+      document.getElementById("spendBox").classList.add("hidden");
+    }
+
+    function confirmAddMoney() {
+      const amt = parseFloat(document.getElementById("addAmount").value);
+      const note = document.getElementById("addNote").value.trim() || "إضافة مبلغ للرصيد";
+      if (!amt || amt <= 0) return alert("يرجى إدخال مبلغ صحيح");
+
+      state.balance += amt;
+      state.receipts.unshift({ id: Date.now(), type: "in", item: note, amount: amt, time: formatNow() });
+      document.getElementById("addAmount").value = "";
+      document.getElementById("addNote").value = "";
+      closeModals();
+      saveState();
+      renderHome();
+    }
+
+    function confirmSpend() {
+      const price = parseFloat(document.getElementById("spendPrice").value);
+      const item = document.getElementById("spendItem").value.trim();
+      if (!price || price <= 0) return alert("يرجى إدخال سعر الشغلة");
+      if (!item) return alert("يرجى كتابة على شو انصرف المبلغ");
+
+      state.balance -= price;
+      state.receipts.unshift({ id: Date.now(), type: "out", item: item, amount: price, time: formatNow() });
+      document.getElementById("spendPrice").value = "";
+      document.getElementById("spendItem").value = "";
+      closeModals();
+
+      if (state.wish && state.wish.name) {
+        const name = state.profile ? state.profile.name : "صديقي";
+        showAlert(`شو عم تعمل يا ${name}؟ صرفت ${formatNum(price)} على (${item})، تذكّر بدنا نجيب (${state.wish.name})!`);
+      }
+
+      saveState();
+      renderHome();
+    }
+
+    function renderHome() {
+      if (!state.profile) return;
+      document.getElementById("homeGreeting").textContent = `أهلاً يا ${state.profile.name} (${state.profile.region})`;
+      document.getElementById("currentBalance").textContent = formatNum(state.balance);
+
+      const now = new Date();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+      document.getElementById("dailyLimit").textContent = formatNum(state.balance > 0 ? state.balance / daysLeft : 0);
+
+      const spendOnly = state.receipts.filter(r => r.type === "out");
+      if (spendOnly.length > 0) {
+        const totals = {};
+        spendOnly.forEach(r => { totals[r.item] = (totals[r.item] || 0) + r.amount; });
+        const top = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById("topCategory").textContent = `${top[0]} (${formatNum(top[1])})`;
+      } else {
+        document.getElementById("topCategory").textContent = "لا يوجد صرف بعد";
+      }
+
+      const listEl = document.getElementById("receiptsList");
+      document.getElementById("receiptsCount").textContent = `${state.receipts.length} إيصال`;
+
+      if (state.receipts.length === 0) {
+        listEl.innerHTML = `<div class="empty-msg">ما في أي إيصال مسجل لحد الآن.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.receipts.map(r => `
+        <div class="receipt">
+          <div>
+            <div class="receipt-title">${r.type === "out" ? "إيصال صرف: " : "إيداع: "}${r.item}</div>
+            <div class="receipt-meta">${r.time}</div>
+          </div>
+          <div class="receipt-price" style="color:${r.type === "out" ? "var(--danger)" : "var(--success)"}">
+            ${r.type === "out" ? "-" : "+"}${formatNum(r.amount)}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveWish() {
+      const name = document.getElementById("wishName").value.trim();
+      const target = parseFloat(document.getElementById("wishTarget").value);
+      if (!name || !target || target <= 0) return alert("اكتب اسم الغرض وسعره المطلوب");
+      state.wish = { name, target, saved: state.wish && state.wish.name === name ? state.wish.saved : 0 };
+      saveState();
+      renderWish();
+    }
+
+    function addToWishFromBalance() {
+      if (!state.wish) return;
+      const amt = parseFloat(prompt("كم مبلغ حابب تحوّل من رصيدك للهدف؟"));
+      if (!amt || amt <= 0) return;
+      state.balance -= amt;
+      state.wish.saved += amt;
+      state.receipts.unshift({ id: Date.now(), type: "out", item: `ادخار لهدف: ${state.wish.name}`, amount: amt, time: formatNow() });
+      saveState();
+      renderWish();
+    }
+
+    function clearWish() {
+      state.wish = null;
+      hideAlert();
+      saveState();
+      renderWish();
+    }
+
+    function renderWish() {
+      const card = document.getElementById("wishCard");
+      if (!state.wish) { card.classList.add("hidden"); return; }
+      card.classList.remove("hidden");
+      const pct = Math.min(100, Math.round((state.wish.saved / state.wish.target) * 100));
+      document.getElementById("wishTitleDisplay").textContent = state.wish.name;
+      document.getElementById("wishPercentDisplay").textContent = `${pct}%`;
+      document.getElementById("wishSummaryText").textContent = `المجموع: ${formatNum(state.wish.saved)} من أصل ${formatNum(state.wish.target)}`;
+      document.getElementById("wishProgressBar").style.width = `${pct}%`;
+    }
+
+    function renderProfile() {
+      if (!state.profile) return;
+      const p = state.profile;
+      document.getElementById("profileDetails").innerHTML = `
+        <div><strong>الاسم:</strong> ${p.name}</div>
+        <div><strong>المنطقة:</strong> ${p.region}</div>
+        <div><strong>الجنس:</strong> ${p.gender} — <strong>الحالة:</strong> ${p.marital}</div>
+        <div><strong>العمر:</strong> ${p.age} سنة</div>
+        <div><strong>العمل:</strong> ${p.job}</div>
+        <div><strong>الدخل الشهري:</strong> ${formatNum(p.income)}</div>
+      `;
+    }
+
+    function editProfile() {
+      if (!state.profile) return;
+      const p = state.profile;
+      document.getElementById("p_name").value = p.name;
+      document.getElementById("p_region").value = p.region;
+      document.getElementById("p_gender").value = p.gender;
+      document.getElementById("p_marital").value = p.marital;
+      document.getElementById("p_age").value = p.age;
+      document.getElementById("p_job").value = p.job;
+      document.getElementById("p_income").value = p.income;
+      ["homeSection", "wishSection", "profileSection"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById("onboardingSection").classList.remove("hidden");
+    }
+
+    function resetAllData() {
+      if (!confirm("هل أنت متأكد من حذف جميع بياناتك وإيصالاتك؟")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { profile: null, balance: 0, receipts: [], wish: null };
+      hideAlert();
+      switchTab("home");
+    }
+
+    loadState();
+    if (!state.profile) {
+      document.getElementById("onboardingSection").classList.remove("hidden");
+    } else {
+      switchTab("home");
+    }
+  </script>
+</body>
+</html>
