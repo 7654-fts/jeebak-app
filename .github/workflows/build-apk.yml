@@ -12,15 +12,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Extract project
-        run: |
-          mkdir project
-          unzip -q JeebakCloud.zip -d project
+        run: unzip -q JeebakCloud.zip
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -34,12 +31,12 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build APK
-        working-directory: project
+        working-directory: JeebakCloud
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Jeebak-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: JeebakCloud/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
