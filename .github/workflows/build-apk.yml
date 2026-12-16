@@ -1,4 +1,3 @@
-
 name: Build Jeebak APK
 
 on:
@@ -13,30 +12,32 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: unzip -q JeebakCloud.zip
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
+      - name: Install Capacitor & Add Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap copy android
 
-      - name: Build APK
-        working-directory: JeebakCloud
-        run: gradle --no-daemon assembleDebug
+      - name: Build Debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Jeebak-APK
-          path: JeebakCloud/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          path: android/app/build/outputs/apk/debug/app-debug.apk
